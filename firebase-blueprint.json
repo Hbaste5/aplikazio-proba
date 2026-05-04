@@ -1,0 +1,53 @@
+{
+  "entities": {
+    "Producto": {
+      "title": "Producto",
+      "description": "Un platillo o bebida del menú",
+      "type": "object",
+      "properties": {
+        "id_producto": { "type": "string" },
+        "nombre": { "type": "string" },
+        "descripcion": { "type": "string" },
+        "precio": { "type": "number" },
+        "categoria": { "type": "string" },
+        "imagen_url": { "type": "string", "description": "URL de la imagen del producto (Base64 or URL)" },
+        "disponible": { "type": "boolean" }
+      },
+      "required": ["id_producto", "nombre", "precio", "categoria", "disponible"]
+    },
+    "Pedido": {
+      "title": "Pedido",
+      "description": "Una comanda enviada por el mesero",
+      "type": "object",
+      "properties": {
+        "numero_mesa": { "type": "integer" },
+        "articulos": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "nombre_producto": { "type": "string" },
+              "cantidad": { "type": "integer" },
+              "notas_para_cocina": { "type": "string" }
+            },
+            "required": ["nombre_producto", "cantidad"]
+          }
+        },
+        "requiere_prioridad": { "type": "boolean" },
+        "estado": { "type": "string", "enum": ["pendiente", "preparando", "listo", "entregado"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["numero_mesa", "articulos", "requiere_prioridad", "estado", "createdAt"]
+    }
+  },
+  "firestore": {
+    "productos": {
+      "schema": "Producto",
+      "description": "Colección de productos disponibles en el menú"
+    },
+    "pedidos": {
+      "schema": "Pedido",
+      "description": "Colección de comandas activas e históricas"
+    }
+  }
+}

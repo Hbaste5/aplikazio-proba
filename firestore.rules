@@ -1,0 +1,49 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Global Helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // Producto Validation
+    function isValidProducto(data) {
+      return data.keys().hasAll(['nombre', 'precio', 'categoria', 'disponible', 'descripcion']) &&
+             data.keys().size() <= 7 && // Allow for optional imagen_url
+             data.nombre is string && data.nombre.size() > 0 && data.nombre.size() <= 100 &&
+             data.descripcion is string && data.descripcion.size() <= 1000 &&
+             data.precio is number && data.precio >= 0 &&
+             data.categoria is string && data.categoria.size() <= 50 &&
+             data.disponible is bool &&
+             (!data.keys().hasAny(['imagen_url']) || (data.imagen_url is string && data.imagen_url.size() <= 1000000));
+    }
+
+    match /productos/{productoId} {
+      allow read: if true; // Menu is public
+      allow create, update, delete: if true;
+    }
+
+    // Pedido Validation
+    function isValidPedido(data) {
+      return data.keys().hasAll(['numero_mesa', 'articulos', 'requiere_prioridad', 'estado', 'createdAt']) &&
+             data.numero_mesa is int &&
+             data.articulos is list && data.articulos.size() > 0 &&
+             data.requiere_prioridad is bool &&
+             data.estado in ['pendiente', 'preparando', 'listo', 'entregado'] &&
+             (data.createdAt == null || data.createdAt is timestamp);
+    }
+
+    match /pedidos/{pedidoId} {
+      allow read, create, update, delete: if true;
+    }
+  }
+}
